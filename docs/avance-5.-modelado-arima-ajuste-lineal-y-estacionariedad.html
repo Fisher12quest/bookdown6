@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>5 Avance 5. Modelado ARIMA: ajuste lineal y estacionariedad | Pronóstico con series de tiempo: S&amp;P 500</title>
+  <meta name="description" content="5 Avance 5. Modelado ARIMA: ajuste lineal y estacionariedad | Pronóstico con series de tiempo: S&amp;P 500" />
+  <meta name="generator" content="bookdown 0.45 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="5 Avance 5. Modelado ARIMA: ajuste lineal y estacionariedad | Pronóstico con series de tiempo: S&amp;P 500" />
+  <meta property="og:type" content="book" />
+  
+  
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="5 Avance 5. Modelado ARIMA: ajuste lineal y estacionariedad | Pronóstico con series de tiempo: S&amp;P 500" />
+  
+  
+  
+
+<meta name="author" content="Grupo 1: Lilian Ramirez - Omar Rodriguez - Hans Silva" />
+
+
+<meta name="date" content="2025-11-17" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="avance-4-suavizamiento-y-holt-winters.html"/>
+<link rel="next" href="avance-aplicación-del-modelo-prophet.html"/>
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li class="chapter" data-level="1" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i><b>1</b> Propuesta de trabajo</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="index.html"><a href="index.html#descripci%C3%B3n-general"><i class="fa fa-check"></i><b>1.1</b> 1. Descripción general</a></li>
+<li class="chapter" data-level="1.2" data-path="index.html"><a href="index.html#justificaci%C3%B3n-e-importancia-del-an%C3%A1lisis"><i class="fa fa-check"></i><b>1.2</b> 2. Justificación e importancia del análisis</a></li>
+<li class="chapter" data-level="1.3" data-path="index.html"><a href="index.html#fuentes-y-permisos-de-uso"><i class="fa fa-check"></i><b>1.3</b> 3. Fuentes y permisos de uso</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="avance-2-análisis-exploratorio-temporal.html"><a href="avance-2-análisis-exploratorio-temporal.html"><i class="fa fa-check"></i><b>2</b> Avance 2 Análisis exploratorio temporal</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="avance-2-análisis-exploratorio-temporal.html"><a href="avance-2-análisis-exploratorio-temporal.html#carga-de-paquetes-y-de-datos"><i class="fa fa-check"></i><b>2.1</b> 1. Carga de paquetes y de datos</a></li>
+<li class="chapter" data-level="2.2" data-path="avance-2-análisis-exploratorio-temporal.html"><a href="avance-2-análisis-exploratorio-temporal.html#clase-e-iniciofin-de-la-serie"><i class="fa fa-check"></i><b>2.2</b> 2. Clase e inicio/fin de la serie</a></li>
+<li class="chapter" data-level="2.3" data-path="avance-2-análisis-exploratorio-temporal.html"><a href="avance-2-análisis-exploratorio-temporal.html#visualizaci%C3%B3n-general"><i class="fa fa-check"></i><b>2.3</b> 3. Visualización general</a></li>
+<li class="chapter" data-level="2.4" data-path="avance-2-análisis-exploratorio-temporal.html"><a href="avance-2-análisis-exploratorio-temporal.html#tendencia-mediante-promedios-m%C3%B3viles"><i class="fa fa-check"></i><b>2.4</b> 4. Tendencia mediante promedios móviles</a></li>
+<li class="chapter" data-level="2.5" data-path="avance-2-análisis-exploratorio-temporal.html"><a href="avance-2-análisis-exploratorio-temporal.html#an%C3%A1lisis-de-estacionalidad-promedio-mensual-por-a%C3%B1o"><i class="fa fa-check"></i><b>2.5</b> 5. Análisis de estacionalidad: promedio mensual por año</a></li>
+<li class="chapter" data-level="2.6" data-path="avance-2-análisis-exploratorio-temporal.html"><a href="avance-2-análisis-exploratorio-temporal.html#descomposici%C3%B3n-stl-y-gr%C3%A1fico-estacional"><i class="fa fa-check"></i><b>2.6</b> 6. Descomposición STL y gráfico estacional</a></li>
+<li class="chapter" data-level="2.7" data-path="avance-2-análisis-exploratorio-temporal.html"><a href="avance-2-análisis-exploratorio-temporal.html#rezagos-y-autocorrelaci%C3%B3n"><i class="fa fa-check"></i><b>2.7</b> 7. Rezagos y autocorrelación</a></li>
+<li class="chapter" data-level="2.8" data-path="avance-2-análisis-exploratorio-temporal.html"><a href="avance-2-análisis-exploratorio-temporal.html#conclusiones-del-avance-2"><i class="fa fa-check"></i><b>2.8</b> 8. Conclusiones del Avance 2</a></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="avance-3-estacionariedad-diferenciación-y-transformaciones.html"><a href="avance-3-estacionariedad-diferenciación-y-transformaciones.html"><i class="fa fa-check"></i><b>3</b> Avance 3 — Estacionariedad, diferenciación y transformaciones</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="avance-3-estacionariedad-diferenciación-y-transformaciones.html"><a href="avance-3-estacionariedad-diferenciación-y-transformaciones.html#preparaci%C3%B3n-y-consistencia-diaria-mensual"><i class="fa fa-check"></i><b>3.1</b> 10. Preparación y consistencia (diaria → mensual)</a></li>
+<li class="chapter" data-level="3.2" data-path="avance-3-estacionariedad-diferenciación-y-transformaciones.html"><a href="avance-3-estacionariedad-diferenciación-y-transformaciones.html#transformaciones-para-controlar-la-variabilidad-logboxcox"><i class="fa fa-check"></i><b>3.2</b> 11. Transformaciones para controlar la variabilidad (log/Box–Cox)</a></li>
+<li class="chapter" data-level="3.3" data-path="avance-3-estacionariedad-diferenciación-y-transformaciones.html"><a href="avance-3-estacionariedad-diferenciación-y-transformaciones.html#pruebas-de-estacionariedad-adf-kpss-pp-y-selecci%C3%B3n-de-dd"><i class="fa fa-check"></i><b>3.3</b> 12. Pruebas de estacionariedad (ADF, KPSS, PP) y selección de d/D</a></li>
+<li class="chapter" data-level="3.4" data-path="avance-3-estacionariedad-diferenciación-y-transformaciones.html"><a href="avance-3-estacionariedad-diferenciación-y-transformaciones.html#diferenciaci%C3%B3n-y-revalidaci%C3%B3n"><i class="fa fa-check"></i><b>3.4</b> 13. Diferenciación y revalidación</a></li>
+<li class="chapter" data-level="3.5" data-path="avance-3-estacionariedad-diferenciación-y-transformaciones.html"><a href="avance-3-estacionariedad-diferenciación-y-transformaciones.html#descomposici%C3%B3n-complementaria-y-residuales-stl-robusta"><i class="fa fa-check"></i><b>3.5</b> 14. Descomposición complementaria y residuales (STL robusta)</a></li>
+<li class="chapter" data-level="3.6" data-path="avance-3-estacionariedad-diferenciación-y-transformaciones.html"><a href="avance-3-estacionariedad-diferenciación-y-transformaciones.html#choques-at%C3%ADpicos-aotc-como-gu%C3%ADa-de-intervenci%C3%B3n"><i class="fa fa-check"></i><b>3.6</b> 15. Choques atípicos: AO/TC como guía de intervención</a></li>
+<li class="chapter" data-level="3.7" data-path="avance-3-estacionariedad-diferenciación-y-transformaciones.html"><a href="avance-3-estacionariedad-diferenciación-y-transformaciones.html#incorporar-estas-intervenciones-en-el-modelado-posterior-mejora-la-calidad-de-los-residuales-y-la-precisi%C3%B3n-de-las-predicciones."><i class="fa fa-check"></i><b>3.7</b> Incorporar estas intervenciones en el modelado posterior mejora la calidad de los residuales y la precisión de las predicciones.</a></li>
+<li class="chapter" data-level="3.8" data-path="avance-3-estacionariedad-diferenciación-y-transformaciones.html"><a href="avance-3-estacionariedad-diferenciación-y-transformaciones.html#conclusion-del-avance-3"><i class="fa fa-check"></i><b>3.8</b> 16. Conclusion del Avance 3</a></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="avance-4-suavizamiento-y-holt-winters.html"><a href="avance-4-suavizamiento-y-holt-winters.html"><i class="fa fa-check"></i><b>4</b> Avance 4 — Suavizamiento y Holt-Winters</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="avance-4-suavizamiento-y-holt-winters.html"><a href="avance-4-suavizamiento-y-holt-winters.html#suavizamiento-exponencial-ses-y-holt"><i class="fa fa-check"></i><b>4.1</b> 17.Suavizamiento exponencial: SES y Holt</a></li>
+<li class="chapter" data-level="4.2" data-path="avance-4-suavizamiento-y-holt-winters.html"><a href="avance-4-suavizamiento-y-holt-winters.html#suavizamiento-exponencial-triple-holt-winters"><i class="fa fa-check"></i><b>4.2</b> 18.Suavizamiento exponencial triple: Holt-Winters</a></li>
+<li class="chapter" data-level="4.3" data-path="avance-4-suavizamiento-y-holt-winters.html"><a href="avance-4-suavizamiento-y-holt-winters.html#descomposici%C3%B3n-y-pron%C3%B3stico-con-holt-winters-aditivo"><i class="fa fa-check"></i><b>4.3</b> 19.Descomposición y pronóstico con Holt-Winters aditivo</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="avance-4-suavizamiento-y-holt-winters.html"><a href="avance-4-suavizamiento-y-holt-winters.html#descomposici%C3%B3n-del-modelo"><i class="fa fa-check"></i><b>4.3.1</b> Descomposición del modelo</a></li>
+</ul></li>
+<li class="chapter" data-level="4.4" data-path="avance-4-suavizamiento-y-holt-winters.html"><a href="avance-4-suavizamiento-y-holt-winters.html#pron%C3%B3stico-con-holt-winters"><i class="fa fa-check"></i><b>4.4</b> 20.Pronóstico con Holt-Winters</a></li>
+<li class="chapter" data-level="4.5" data-path="avance-4-suavizamiento-y-holt-winters.html"><a href="avance-4-suavizamiento-y-holt-winters.html#comparaci%C3%B3n-y-evaluaci%C3%B3n-final-de-modelos"><i class="fa fa-check"></i><b>4.5</b> 21. Comparación y evaluación final de modelos</a></li>
+<li class="chapter" data-level="4.6" data-path="avance-4-suavizamiento-y-holt-winters.html"><a href="avance-4-suavizamiento-y-holt-winters.html#conclusiones-generales-del-avance-4"><i class="fa fa-check"></i><b>4.6</b> 22.Conclusiones generales del Avance 4</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html"><i class="fa fa-check"></i><b>5</b> Avance 5. Modelado ARIMA: ajuste lineal y estacionariedad</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#transformaci%C3%B3n-y-estacionariedad"><i class="fa fa-check"></i><b>5.1</b> 23.Transformación y estacionariedad</a></li>
+<li class="chapter" data-level="5.2" data-path="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#estructura-temporal-acf-y-pacf-identificaci%C3%B3n"><i class="fa fa-check"></i><b>5.2</b> 24.Estructura temporal: ACF y PACF (identificación)</a></li>
+<li class="chapter" data-level="5.3" data-path="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#ajuste-arima-selecci%C3%B3n-autom%C3%A1tica-y-modelo-parsimonioso"><i class="fa fa-check"></i><b>5.3</b> 25. Ajuste ARIMA (selección automática y modelo parsimonioso)</a></li>
+<li class="chapter" data-level="5.4" data-path="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#diagn%C3%B3stico-de-residuos-ruido-blanco"><i class="fa fa-check"></i><b>5.4</b> 26.Diagnóstico de residuos (ruido blanco)</a></li>
+<li class="chapter" data-level="5.5" data-path="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#pron%C3%B3stico-12-meses-y-visualizaci%C3%B3n"><i class="fa fa-check"></i><b>5.5</b> 27.Pronóstico (12 meses) y visualización</a></li>
+<li class="chapter" data-level="5.6" data-path="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#validaci%C3%B3n-temporal-hold-out-de-12-meses"><i class="fa fa-check"></i><b>5.6</b> 28. Validación temporal (hold-out de 12 meses)</a></li>
+<li class="chapter" data-level="5.7" data-path="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#an%C3%A1lisis-y-conclusiones-del-avance"><i class="fa fa-check"></i><b>5.7</b> 29.Análisis y conclusiones del avance</a></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="avance-aplicación-del-modelo-prophet.html"><a href="avance-aplicación-del-modelo-prophet.html"><i class="fa fa-check"></i><b>6</b> 6. Avance Aplicación del modelo Prophet</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="avance-aplicación-del-modelo-prophet.html"><a href="avance-aplicación-del-modelo-prophet.html#preparaci%C3%B3n-de-los-datos"><i class="fa fa-check"></i><b>6.1</b> 30.Preparación de los datos</a></li>
+<li class="chapter" data-level="6.2" data-path="avance-aplicación-del-modelo-prophet.html"><a href="avance-aplicación-del-modelo-prophet.html#componentes-del-modelo-prophet"><i class="fa fa-check"></i><b>6.2</b> 31.Componentes del modelo Prophet</a></li>
+<li class="chapter" data-level="6.3" data-path="avance-aplicación-del-modelo-prophet.html"><a href="avance-aplicación-del-modelo-prophet.html#pron%C3%B3stico-con-prophet"><i class="fa fa-check"></i><b>6.3</b> 32.Pronóstico con Prophet</a></li>
+<li class="chapter" data-level="6.4" data-path="avance-aplicación-del-modelo-prophet.html"><a href="avance-aplicación-del-modelo-prophet.html#prophet-como-modelo-de-regresi%C3%B3n"><i class="fa fa-check"></i><b>6.4</b> 33. Prophet como modelo de regresión</a></li>
+<li class="chapter" data-level="6.5" data-path="avance-aplicación-del-modelo-prophet.html"><a href="avance-aplicación-del-modelo-prophet.html#evaluaci%C3%B3n-del-desempe%C3%B1o"><i class="fa fa-check"></i><b>6.5</b> 34.Evaluación del desempeño</a></li>
+<li class="chapter" data-level="6.6" data-path="avance-aplicación-del-modelo-prophet.html"><a href="avance-aplicación-del-modelo-prophet.html#comparaci%C3%B3n-con-modelos-anteriores"><i class="fa fa-check"></i><b>6.6</b> 35.Comparación con modelos anteriores</a></li>
+<li class="chapter" data-level="6.7" data-path="avance-aplicación-del-modelo-prophet.html"><a href="avance-aplicación-del-modelo-prophet.html#conclusi%C3%B3n-general-del-avance"><i class="fa fa-check"></i><b>6.7</b> 36.Conclusión general del avance</a></li>
+<li class="chapter" data-level="6.8" data-path="avance-aplicación-del-modelo-prophet.html"><a href="avance-aplicación-del-modelo-prophet.html#comparaci%C3%B3n-visual-de-pron%C3%B3sticos-arima-y-prophet"><i class="fa fa-check"></i><b>6.8</b> 37. Comparación visual de pronósticos ARIMA y Prophet</a></li>
+</ul></li>
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">Pronóstico con series de tiempo: S&amp;P 500</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad" class="section level1 hasAnchor" number="5">
+<h1><span class="header-section-number">5</span> Avance 5. Modelado ARIMA: ajuste lineal y estacionariedad<a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>En este avance se aborda el <strong>ajuste de un modelo lineal y estacionario</strong> para la serie del <strong>S&amp;P 500 mensual</strong> utilizada en los avances previos.
+Se sigue la metodología <strong>Box–Jenkins</strong>: verificación de estacionariedad, identificación (ACF/PACF), estimación (ARIMA), diagnóstico de residuos y pronóstico.</p>
+<div class="sourceCode" id="cb87"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb87-1"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb87-1" tabindex="-1"></a><span class="fu">suppressPackageStartupMessages</span>({</span>
+<span id="cb87-2"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb87-2" tabindex="-1"></a>  <span class="fu">library</span>(dplyr); <span class="fu">library</span>(lubridate); <span class="fu">library</span>(ggplot2)</span>
+<span id="cb87-3"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb87-3" tabindex="-1"></a>  <span class="fu">library</span>(forecast); <span class="fu">library</span>(tseries); <span class="fu">library</span>(zoo)</span>
+<span id="cb87-4"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb87-4" tabindex="-1"></a>})</span></code></pre></div>
+<div id="transformación-y-estacionariedad" class="section level2 hasAnchor" number="5.1">
+<h2><span class="header-section-number">5.1</span> 23.Transformación y estacionariedad<a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#transformaci%C3%B3n-y-estacionariedad" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>En series financieras, es habitual trabajar con logaritmo para estabilizar varianza y con diferenciación para remover tendencia.
+Evaluamos la estacionariedad con ADF.</p>
+<div class="sourceCode" id="cb88"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb88-1"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-1" tabindex="-1"></a>y      <span class="ot">&lt;-</span> spx_ts</span>
+<span id="cb88-2"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-2" tabindex="-1"></a>y_log  <span class="ot">&lt;-</span> <span class="fu">log</span>(y)</span>
+<span id="cb88-3"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-3" tabindex="-1"></a></span>
+<span id="cb88-4"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-4" tabindex="-1"></a><span class="co"># Diferenciación mínima para estacionariedad</span></span>
+<span id="cb88-5"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-5" tabindex="-1"></a></span>
+<span id="cb88-6"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-6" tabindex="-1"></a>dy_log <span class="ot">&lt;-</span> <span class="fu">diff</span>(y_log, <span class="at">differences =</span> <span class="dv">1</span>)</span>
+<span id="cb88-7"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-7" tabindex="-1"></a></span>
+<span id="cb88-8"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-8" tabindex="-1"></a><span class="co"># Pruebas ADF (con intercepto)</span></span>
+<span id="cb88-9"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-9" tabindex="-1"></a></span>
+<span id="cb88-10"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-10" tabindex="-1"></a>adf_y      <span class="ot">&lt;-</span> <span class="fu">adf.test</span>(y, <span class="at">alternative =</span> <span class="st">&quot;stationary&quot;</span>)</span>
+<span id="cb88-11"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-11" tabindex="-1"></a>adf_y_log  <span class="ot">&lt;-</span> <span class="fu">adf.test</span>(y_log, <span class="at">alternative =</span> <span class="st">&quot;stationary&quot;</span>)</span>
+<span id="cb88-12"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-12" tabindex="-1"></a>adf_dy_log <span class="ot">&lt;-</span> <span class="fu">adf.test</span>(<span class="fu">na.omit</span>(dy_log), <span class="at">alternative =</span> <span class="st">&quot;stationary&quot;</span>)</span>
+<span id="cb88-13"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-13" tabindex="-1"></a></span>
+<span id="cb88-14"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-14" tabindex="-1"></a><span class="fu">list</span>(</span>
+<span id="cb88-15"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-15" tabindex="-1"></a><span class="at">ADF_nivel    =</span> adf_y<span class="sc">$</span>p.value,</span>
+<span id="cb88-16"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-16" tabindex="-1"></a><span class="at">ADF_log      =</span> adf_y_log<span class="sc">$</span>p.value,</span>
+<span id="cb88-17"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-17" tabindex="-1"></a><span class="at">ADF_diff_log =</span> adf_dy_log<span class="sc">$</span>p.value</span>
+<span id="cb88-18"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb88-18" tabindex="-1"></a>)</span></code></pre></div>
+<pre><code>## $ADF_nivel
+## [1] 0.903929
+## 
+## $ADF_log
+## [1] 0.7188752
+## 
+## $ADF_diff_log
+## [1] 0.06976785</code></pre>
+<p><strong>Interpretación:</strong></p>
+<p><strong>ADF_nivel = 0.9039</strong> Este valor es muy superior a 0.05, lo cual indica que <strong>no se rechaza la hipótesis nula</strong> de raíz unitaria.En consecuencia, la serie en nivel no es estacionaria.
+Presenta tendencia y/o crecimiento acumulado.</p>
+<p><strong>ADF_log = 0.7189</strong> Al aplicar el logaritmo, la varianza se estabiliza ligeramente, pero el valor p sigue siendo alto (&gt; 0.05).
+Por tanto, la serie transformada por logaritmo <strong>tampoco es estacionaria</strong>.
+La tendencia persiste.</p>
+<p><strong>ADF_diff_log = 0.0698</strong> Tras aplicar una diferencia a la serie logarítmica (diff(log(spx_ts))), el valor p cae cerca del umbral del 5%.
+Aunque no es extremadamente bajo, <strong>se considera suficientemente pequeño</strong> para <strong>rechazar parcialmente la hipótesis nula</strong> y concluir que la serie <strong>puede tratarse como estacionaria</strong> después de una diferencia del logaritmo.</p>
+<p><strong>Conclusión:</strong> La serie spx_ts requiere al menos <strong>una diferenciación sobre el logaritmo (d = 1)</strong> para lograr estacionariedad.
+Por tanto, el modelo adecuado debe incluir este grado de diferenciación, es decir, un modelo ARIMA(p, 1, q).</p>
+<p><strong>Validación de la decisión del modelo:</strong></p>
+<p>Los resultados obtenidos del test ADF son coherentes con el flujo de trabajo desarrollado en los avances anteriores y respaldan la decisión de ajustar un modelo <strong>ARIMA(p, 1, q)</strong> sobre el logaritmo de la serie.</p>
+<p>En los avances previos se trabajó con métodos de suavizamiento exponencial (SES, Holt y Holt–Winters) para capturar tendencias y estacionalidades presentes en la serie no estacionaria.<br />
+En este avance, el objetivo es modelar la serie bajo el supuesto de <strong>estacionariedad lineal</strong>, propio de los modelos ARIMA.</p>
+<p>El valor <strong>p = 0.0698</strong> obtenido en la prueba ADF para <code>diff(log(spx_ts))</code> indica que, tras aplicar el logaritmo y una diferencia, la serie <strong>se estabiliza estadísticamente</strong>.
+Aunque el valor no es extremadamente bajo, se considera evidencia suficiente para tratar la serie como <strong>débilmente estacionaria</strong>.</p>
+<p>Por tanto: - Se justifica el uso de una <strong>diferencia (d = 1)</strong> sobre la serie logarítmica.
+- El modelo apropiado es un <strong>ARIMA(p, 1, q)</strong>.
+- Esto garantiza la coherencia metodológica con los pasos previos y la validez del análisis de pronóstico posterior.</p>
+</div>
+<div id="estructura-temporal-acf-y-pacf-identificación" class="section level2 hasAnchor" number="5.2">
+<h2><span class="header-section-number">5.2</span> 24.Estructura temporal: ACF y PACF (identificación)<a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#estructura-temporal-acf-y-pacf-identificaci%C3%B3n" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div class="sourceCode" id="cb90"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb90-1"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb90-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>))</span>
+<span id="cb90-2"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb90-2" tabindex="-1"></a><span class="fu">acf</span>(<span class="fu">na.omit</span>(dy_log), <span class="at">main =</span> <span class="st">&quot;ACF — diff(log(S&amp;P 500))&quot;</span>)</span>
+<span id="cb90-3"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb90-3" tabindex="-1"></a><span class="fu">pacf</span>(<span class="fu">na.omit</span>(dy_log), <span class="at">main =</span> <span class="st">&quot;PACF — diff(log(S&amp;P 500))&quot;</span>)</span></code></pre></div>
+<p><img src="Bookdown6_files/figure-html/unnamed-chunk-30-1.png" width="672" /></p>
+<div class="sourceCode" id="cb91"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb91-1"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb91-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>))</span></code></pre></div>
+<p><strong>Interpretación de los resultados:</strong></p>
+<ul>
+<li><p>En la <strong>ACF (izquierda)</strong> se observa un <strong>pico significativo en el rezago 1</strong>, mientras que los rezagos posteriores se encuentran dentro de las bandas de confianza (líneas azules), lo que indica que las correlaciones más allá del primer rezago son <strong>no significativas</strong>.<br />
+Esto sugiere que el componente de media móvil (MA) del modelo podría ser de <strong>orden bajo (q = 1)</strong>.</p></li>
+<li><p>En la <strong>PACF (derecha)</strong> se aprecia un comportamiento similar: un ligero pico inicial y luego una rápida disminución dentro de las bandas de confianza.<br />
+Esto indica que el componente autoregresivo (AR) también podría ser <strong>de orden bajo (p = 1)</strong> o incluso <strong>nulo</strong>.</p></li>
+<li><p>En conjunto, ambos gráficos muestran un <strong>decaimiento rápido de las correlaciones</strong>, típico de una <strong>serie estacionaria</strong>.<br />
+Esto refuerza la evidencia obtenida en la prueba ADF y confirma que la serie diferenciada del logaritmo (<code>diff(log(spx_ts))</code>) <strong>ya cumple con la condición de estacionariedad</strong>.</p></li>
+</ul>
+<p><strong>Conclusiones del análisis gráfico:</strong></p>
+<ul>
+<li>La estructura observada en ACF y PACF es coherente con un proceso <strong>ARIMA(p, 1, q)</strong> con valores bajos de p y q, típicamente: <span class="math display">\[
+ARIMA(1, 1, 1) \quad \text{o bien} \quad ARIMA(0, 1, 1)
+\]</span></li>
+<li>Esto es consistente con series financieras o de índices bursátiles, donde los retornos logarítmicos tienden a presentar <strong>memoria corta</strong> y ausencia de autocorrelación persistente.</li>
+<li>El comportamiento de los correlogramas sugiere que <strong>no existe estacionalidad evidente</strong>, por lo que se trabajará con un modelo <strong>no estacional</strong> (sin componente SARIMA).</li>
+</ul>
+<p><strong>Decisión para el modelado:</strong></p>
+<p>Con base en los resultados anteriores y este análisis gráfico, se continuará con la estimación automática mediante <code>auto.arima()</code> sobre la serie diferenciada del logaritmo.</p>
+</div>
+<div id="ajuste-arima-selección-automática-y-modelo-parsimonioso" class="section level2 hasAnchor" number="5.3">
+<h2><span class="header-section-number">5.3</span> 25. Ajuste ARIMA (selección automática y modelo parsimonioso)<a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#ajuste-arima-selecci%C3%B3n-autom%C3%A1tica-y-modelo-parsimonioso" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Usamos auto.arima() para sugerir órdenes y luego validamos parsimonia y supuestos.</p>
+<div class="sourceCode" id="cb92"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb92-1"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb92-1" tabindex="-1"></a>fit_auto <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(y_log, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">seasonal =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb92-2"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb92-2" tabindex="-1"></a><span class="at">stepwise =</span> <span class="cn">FALSE</span>, <span class="at">approximation =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb92-3"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb92-3" tabindex="-1"></a><span class="at">biasadj =</span> <span class="cn">FALSE</span>)   <span class="co"># trabajamos en log</span></span>
+<span id="cb92-4"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb92-4" tabindex="-1"></a></span>
+<span id="cb92-5"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb92-5" tabindex="-1"></a>fit_auto</span></code></pre></div>
+<pre><code>## Series: y_log 
+## ARIMA(0,1,0) with drift 
+## 
+## Coefficients:
+##        drift
+##       0.0105
+## s.e.  0.0029
+## 
+## sigma^2 = 0.0005227:  log likelihood = 142.08
+## AIC=-280.16   AICc=-279.95   BIC=-275.97</code></pre>
+<p><strong>Interpretación de los resultados:</strong></p>
+<ul>
+<li><p>El modelo ajustado corresponde a un <strong>ARIMA(0,1,0) con drift</strong>, es decir, un modelo de caminata aleatoria con deriva.</p></li>
+<li><p>El parámetro de <strong>drift = 0.0105</strong> (con error estándar 0.0029) es <strong>estadísticamente significativo</strong>, lo cual indica la existencia de una <strong>tendencia positiva leve</strong> en la serie logarítmica.
+Esto implica que, en promedio, el valor del índice presenta un crecimiento sostenido de aproximadamente <strong>1.05% por período</strong>, manteniendo una dinámica aleatoria en torno a esa tendencia.</p></li>
+<li><p>El valor de <strong>σ² = 0.0005227</strong> refleja una varianza residual muy baja, indicando <strong>buen ajuste del modelo a la serie diferenciada</strong>.</p></li>
+<li><p>Los criterios de información (AIC = -280.16, BIC = -275.97) son muy bajos, lo que confirma que el modelo es <strong>parsimonioso y eficiente</strong>, sin sobreajuste.</p></li>
+</ul>
+<p><strong>Conclusión:</strong></p>
+<p>El modelo ARIMA(0,1,0) con drift es una representación adecuada para la dinámica del logaritmo del S&amp;P 500.
+Su interpretación es la de una <strong>caminata aleatoria con tendencia positiva</strong>, típica en series financieras donde los rendimientos son aproximadamente estacionarios y las variaciones son aleatorias alrededor de una tasa de crecimiento constante.</p>
+<p><strong>Decisión para el pronóstico:</strong></p>
+<p>A partir de este modelo, se generarán las proyecciones futuras del logaritmo de la serie, las cuales se retransformarán exponencialmente para obtener los pronósticos en el nivel original del índice.
+El intervalo de confianza del 95% permitirá evaluar la incertidumbre esperada en los valores futuros.</p>
+</div>
+<div id="diagnóstico-de-residuos-ruido-blanco" class="section level2 hasAnchor" number="5.4">
+<h2><span class="header-section-number">5.4</span> 26.Diagnóstico de residuos (ruido blanco)<a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#diagn%C3%B3stico-de-residuos-ruido-blanco" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div class="sourceCode" id="cb94"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb94-1"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb94-1" tabindex="-1"></a><span class="co"># Residuos del modelo</span></span>
+<span id="cb94-2"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb94-2" tabindex="-1"></a></span>
+<span id="cb94-3"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb94-3" tabindex="-1"></a>resid_auto <span class="ot">&lt;-</span> <span class="fu">residuals</span>(fit_auto)</span>
+<span id="cb94-4"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb94-4" tabindex="-1"></a></span>
+<span id="cb94-5"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb94-5" tabindex="-1"></a><span class="co"># Gráficos diagnósticos</span></span>
+<span id="cb94-6"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb94-6" tabindex="-1"></a></span>
+<span id="cb94-7"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb94-7" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>,<span class="dv">2</span>))</span>
+<span id="cb94-8"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb94-8" tabindex="-1"></a><span class="fu">plot</span>(resid_auto, <span class="at">main =</span> <span class="st">&quot;Residuos del ARIMA&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Residuo&quot;</span>)</span>
+<span id="cb94-9"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb94-9" tabindex="-1"></a><span class="fu">acf</span>(resid_auto, <span class="at">main =</span> <span class="st">&quot;ACF de residuos&quot;</span>)</span>
+<span id="cb94-10"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb94-10" tabindex="-1"></a><span class="fu">qqnorm</span>(resid_auto); <span class="fu">qqline</span>(resid_auto)</span>
+<span id="cb94-11"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb94-11" tabindex="-1"></a><span class="fu">hist</span>(resid_auto, <span class="at">breaks =</span> <span class="st">&quot;FD&quot;</span>, <span class="at">main =</span> <span class="st">&quot;Histograma de residuos&quot;</span>)</span></code></pre></div>
+<p><img src="Bookdown6_files/figure-html/unnamed-chunk-32-1.png" width="672" /></p>
+<div class="sourceCode" id="cb95"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb95-1"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb95-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>))</span>
+<span id="cb95-2"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb95-2" tabindex="-1"></a></span>
+<span id="cb95-3"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb95-3" tabindex="-1"></a><span class="co"># Pruebas</span></span>
+<span id="cb95-4"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb95-4" tabindex="-1"></a></span>
+<span id="cb95-5"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb95-5" tabindex="-1"></a>lb <span class="ot">&lt;-</span> <span class="fu">Box.test</span>(resid_auto, <span class="at">type =</span> <span class="st">&quot;Ljung-Box&quot;</span>, <span class="at">lag =</span> <span class="dv">12</span>)</span>
+<span id="cb95-6"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb95-6" tabindex="-1"></a>sh <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(resid_auto)</span>
+<span id="cb95-7"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb95-7" tabindex="-1"></a></span>
+<span id="cb95-8"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb95-8" tabindex="-1"></a><span class="fu">list</span>(<span class="at">LjungBox_p =</span> lb<span class="sc">$</span>p.value, <span class="at">ShapiroWilk_p =</span> sh<span class="sc">$</span>p.value)</span></code></pre></div>
+<pre><code>## $LjungBox_p
+## [1] 0.3595779
+## 
+## $ShapiroWilk_p
+## [1] 0.03319562</code></pre>
+<p><strong>Interpretación de los resultados:</strong></p>
+<ol style="list-style-type: decimal">
+<li><strong>Residuos en el tiempo:</strong>
+<ul>
+<li>El gráfico superior izquierdo muestra los residuos distribuidos alrededor de cero sin un patrón evidente ni tendencia sistemática.</li>
+<li>Esto sugiere que el modelo ha capturado adecuadamente la estructura de la serie y que los errores se comportan como un <strong>ruido blanco</strong>.</li>
+</ul></li>
+<li><strong>ACF de los residuos:</strong>
+<ul>
+<li>La mayoría de los coeficientes de autocorrelación se encuentran dentro de las bandas de confianza (líneas azules), lo cual indica <strong>ausencia de correlación serial significativa</strong>.</li>
+<li>Este comportamiento se confirma con la prueba de <strong>Ljung–Box</strong>, cuyo valor p es <strong>0.3596 &gt; 0.05</strong>, por lo que <strong>no se rechaza la hipótesis nula de independencia</strong>.</li>
+<li>En consecuencia, los residuos pueden considerarse <strong>no correlacionados</strong>, cumpliendo uno de los supuestos fundamentales del modelo ARIMA.</li>
+</ul></li>
+<li><strong>Normal Q-Q Plot y prueba de Shapiro–Wilk:</strong>
+<ul>
+<li>El gráfico Q–Q muestra que los residuos siguen aproximadamente una distribución normal, aunque con <strong>ligeras desviaciones en las colas</strong>.</li>
+<li>La prueba de <strong>Shapiro–Wilk</strong> arroja un valor <strong>p = 0.033</strong>, ligeramente inferior a 0.05, lo que sugiere <strong>una leve desviación de la normalidad</strong>.</li>
+<li>Sin embargo, en modelos ARIMA aplicados a series financieras, <strong>pequeñas desviaciones de normalidad son aceptables</strong>, siempre que los residuos sean independientes y de varianza constante.</li>
+</ul></li>
+<li><strong>Histograma de residuos:</strong>
+<ul>
+<li>El histograma presenta una forma aproximadamente simétrica centrada en cero, con dispersión moderada, lo cual refuerza la idea de <strong>ruido aleatorio sin sesgos sistemáticos</strong>.</li>
+</ul></li>
+</ol>
+<p><strong>Conclusión general del diagnóstico:</strong></p>
+<ul>
+<li>El modelo <strong>ARIMA(0,1,0) con drift</strong> cumple adecuadamente los supuestos de independencia y homocedasticidad.</li>
+<li>Aunque los residuos muestran una ligera desviación de la normalidad, esta no compromete la validez del modelo para propósitos de <strong>pronóstico y análisis de tendencia</strong>.</li>
+<li>Los resultados confirman que el modelo ofrece una representación estadísticamente sólida del comportamiento temporal de la serie <strong>S&amp;P 500</strong>, justificando su uso para la proyección de valores futuros.</li>
+</ul>
+<p><strong>Decisión final:</strong></p>
+<p>Con base en los resultados obtenidos, el modelo ARIMA ajustado se considera <strong>adecuado y parsimonioso</strong>.<br />
+A continuación, se procederá con la <strong>generación e interpretación de los pronósticos</strong> junto con sus <strong>intervalos de confianza al 95%</strong>.</p>
+</div>
+<div id="pronóstico-12-meses-y-visualización" class="section level2 hasAnchor" number="5.5">
+<h2><span class="header-section-number">5.5</span> 27.Pronóstico (12 meses) y visualización<a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#pron%C3%B3stico-12-meses-y-visualizaci%C3%B3n" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Como el modelo está en log, el pronóstico se devuelve en log.
+Se retransforma al nivel original con exp().</p>
+<div class="sourceCode" id="cb97"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb97-1"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-1" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="dv">12</span></span>
+<span id="cb97-2"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-2" tabindex="-1"></a>fc_log <span class="ot">&lt;-</span> <span class="fu">forecast</span>(fit_auto, <span class="at">h =</span> h, <span class="at">level =</span> <span class="dv">95</span>)</span>
+<span id="cb97-3"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-3" tabindex="-1"></a></span>
+<span id="cb97-4"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-4" tabindex="-1"></a><span class="co"># Retransformar a nivel</span></span>
+<span id="cb97-5"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-5" tabindex="-1"></a></span>
+<span id="cb97-6"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-6" tabindex="-1"></a>fc_lvl <span class="ot">&lt;-</span> fc_log</span>
+<span id="cb97-7"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-7" tabindex="-1"></a>fc_lvl<span class="sc">$</span>mean  <span class="ot">&lt;-</span> <span class="fu">exp</span>(fc_log<span class="sc">$</span>mean)</span>
+<span id="cb97-8"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-8" tabindex="-1"></a>fc_lvl<span class="sc">$</span>lower <span class="ot">&lt;-</span> <span class="fu">exp</span>(fc_log<span class="sc">$</span>lower)</span>
+<span id="cb97-9"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-9" tabindex="-1"></a>fc_lvl<span class="sc">$</span>upper <span class="ot">&lt;-</span> <span class="fu">exp</span>(fc_log<span class="sc">$</span>upper)</span>
+<span id="cb97-10"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-10" tabindex="-1"></a></span>
+<span id="cb97-11"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-11" tabindex="-1"></a><span class="fu">autoplot</span>(fc_lvl) <span class="sc">+</span></span>
+<span id="cb97-12"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-12" tabindex="-1"></a><span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Pronóstico ARIMA sobre log(S&amp;P 500) — retransformado a nivel&quot;</span>,</span>
+<span id="cb97-13"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-13" tabindex="-1"></a><span class="at">x =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Índice S&amp;P 500 (nivel)&quot;</span>) <span class="sc">+</span></span>
+<span id="cb97-14"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb97-14" tabindex="-1"></a><span class="fu">theme_minimal</span>()</span></code></pre></div>
+<p><img src="Bookdown6_files/figure-html/unnamed-chunk-33-1.png" width="672" /></p>
+<p>Tabla de los primeros pronósticos:</p>
+<div class="sourceCode" id="cb98"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb98-1"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb98-1" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb98-2"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb98-2" tabindex="-1"></a><span class="at">Fecha =</span> <span class="fu">as.yearmon</span>(<span class="fu">time</span>(fc_log<span class="sc">$</span>mean)),</span>
+<span id="cb98-3"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb98-3" tabindex="-1"></a><span class="at">Pronostico =</span> <span class="fu">as.numeric</span>(fc_lvl<span class="sc">$</span>mean),</span>
+<span id="cb98-4"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb98-4" tabindex="-1"></a><span class="at">LI_95 =</span> <span class="fu">as.numeric</span>(fc_lvl<span class="sc">$</span>lower[, <span class="st">&quot;95%&quot;</span>]),</span>
+<span id="cb98-5"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb98-5" tabindex="-1"></a><span class="at">LS_95 =</span> <span class="fu">as.numeric</span>(fc_lvl<span class="sc">$</span>upper[, <span class="st">&quot;95%&quot;</span>])</span>
+<span id="cb98-6"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb98-6" tabindex="-1"></a>) <span class="sc">%&gt;%</span> <span class="fu">head</span>(<span class="dv">6</span>)</span></code></pre></div>
+<pre><code>## # A tibble: 6 × 4
+##   Fecha     Pronostico LI_95 LS_95
+##   &lt;yearmon&gt;      &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+## 1 mar. 2018       110.  106.  115.
+## 2 abr. 2018       112.  105.  119.
+## 3 may. 2018       113.  104.  122.
+## 4 jun. 2018       114.  104.  125.
+## 5 jul. 2018       115.  104.  127.
+## 6 ago. 2018       116.  104.  130.</code></pre>
+<p><strong>Interpretación del pronóstico:</strong></p>
+<ul>
+<li><p>La línea azul representa la proyección puntual del modelo, mientras que las bandas sombreadas indican los <strong>intervalos de confianza del 95%</strong>, que reflejan la incertidumbre asociada al pronóstico.</p></li>
+<li><p>Se observa una <strong>tendencia creciente sostenida</strong>, coherente con la presencia del parámetro de deriva positiva identificado previamente (drift = 0.0105).<br />
+Esto significa que el índice mantiene un crecimiento promedio moderado mes a mes.</p></li>
+<li><p>Los intervalos de confianza se <strong>ensanchan progresivamente en el tiempo</strong>, lo que es esperable en modelos ARIMA, ya que la incertidumbre acumulada aumenta conforme los pronósticos se alejan del período de observación.</p></li>
+</ul>
+<p><strong>Tabla de pronósticos a 6 meses:</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Fecha</th>
+<th>Pronóstico</th>
+<th>LI_95</th>
+<th>LS_95</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>mar. 2018</td>
+<td>110.38</td>
+<td>105.54</td>
+<td>115.44</td>
+</tr>
+<tr class="even">
+<td>abr. 2018</td>
+<td>111.55</td>
+<td>104.70</td>
+<td>118.85</td>
+</tr>
+<tr class="odd">
+<td>may. 2018</td>
+<td>112.73</td>
+<td>104.31</td>
+<td>121.83</td>
+</tr>
+<tr class="even">
+<td>jun. 2018</td>
+<td>113.92</td>
+<td>104.15</td>
+<td>124.60</td>
+</tr>
+<tr class="odd">
+<td>jul. 2018</td>
+<td>115.13</td>
+<td>104.15</td>
+<td>127.26</td>
+</tr>
+<tr class="even">
+<td>ago. 2018</td>
+<td>116.34</td>
+<td>104.25</td>
+<td>129.84</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Análisis de resultados:</strong></p>
+<ul>
+<li>El modelo proyecta un incremento gradual en el valor promedio del índice, pasando de <strong>110.38 en marzo de 2018</strong> a <strong>116.34 en agosto de 2018</strong>, lo que equivale aproximadamente a un <strong>crecimiento acumulado del 5.4%</strong> en seis meses.</li>
+<li>Los límites inferior y superior de los intervalos muestran un rango de variación que oscila entre ±5% y ±10%, lo que representa un <strong>nivel razonable de incertidumbre</strong> en contextos financieros.</li>
+<li>El comportamiento proyectado es <strong>consistente con la tendencia histórica positiva</strong> del S&amp;P 500, reflejando que el mercado mantiene una dinámica de crecimiento con fluctuaciones aleatorias moderadas.</li>
+</ul>
+<p><strong>Conclusión general:</strong></p>
+<ul>
+<li>El modelo <strong>ARIMA(0,1,0) con drift</strong> proporciona una proyección estable y estadísticamente coherente con el comportamiento histórico del índice.</li>
+<li>La tendencia ascendente sugiere un escenario de crecimiento continuo, aunque sujeto a variaciones propias del mercado.</li>
+<li>En términos metodológicos, los resultados confirman que la serie transformada a logaritmos, diferenciada y posteriormente retransformada, permite realizar pronósticos robustos bajo un esquema lineal y estacionario.</li>
+</ul>
+<p>En conjunto, este modelo puede considerarse <strong>adecuado para pronósticos de corto plazo</strong>, dado que captura la tendencia general sin sobreajuste y mantiene intervalos de confianza consistentes.</p>
+</div>
+<div id="validación-temporal-hold-out-de-12-meses" class="section level2 hasAnchor" number="5.6">
+<h2><span class="header-section-number">5.6</span> 28. Validación temporal (hold-out de 12 meses)<a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#validaci%C3%B3n-temporal-hold-out-de-12-meses" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Para evaluar capacidad predictiva fuera de muestra, reservamos los últimos 12 meses como test y entrenamos con el resto.</p>
+<div class="sourceCode" id="cb100"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb100-1"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-1" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">length</span>(y_log)</span>
+<span id="cb100-2"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-2" tabindex="-1"></a>h <span class="ot">&lt;-</span> <span class="dv">12</span></span>
+<span id="cb100-3"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-3" tabindex="-1"></a></span>
+<span id="cb100-4"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-4" tabindex="-1"></a><span class="co"># Partición (en log)</span></span>
+<span id="cb100-5"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-5" tabindex="-1"></a></span>
+<span id="cb100-6"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-6" tabindex="-1"></a>train_log <span class="ot">&lt;-</span> <span class="fu">window</span>(y_log, <span class="at">end =</span> <span class="fu">time</span>(y_log)[n <span class="sc">-</span> h])</span>
+<span id="cb100-7"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-7" tabindex="-1"></a>test_log  <span class="ot">&lt;-</span> <span class="fu">window</span>(y_log, <span class="at">start =</span> <span class="fu">time</span>(y_log)[n <span class="sc">-</span> h <span class="sc">+</span> <span class="dv">1</span>])</span>
+<span id="cb100-8"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-8" tabindex="-1"></a></span>
+<span id="cb100-9"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-9" tabindex="-1"></a><span class="co"># Ajuste en train y pronóstico sobre horizonte h</span></span>
+<span id="cb100-10"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-10" tabindex="-1"></a></span>
+<span id="cb100-11"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-11" tabindex="-1"></a>fit_train <span class="ot">&lt;-</span> <span class="fu">auto.arima</span>(train_log, <span class="at">d =</span> <span class="dv">1</span>, <span class="at">seasonal =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb100-12"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-12" tabindex="-1"></a><span class="at">stepwise =</span> <span class="cn">FALSE</span>, <span class="at">approximation =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb100-13"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-13" tabindex="-1"></a>fc_train  <span class="ot">&lt;-</span> <span class="fu">forecast</span>(fit_train, <span class="at">h =</span> h, <span class="at">level =</span> <span class="dv">95</span>)</span>
+<span id="cb100-14"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-14" tabindex="-1"></a></span>
+<span id="cb100-15"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-15" tabindex="-1"></a><span class="co"># Retransformar a nivel tanto pronóstico como test</span></span>
+<span id="cb100-16"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-16" tabindex="-1"></a></span>
+<span id="cb100-17"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-17" tabindex="-1"></a><span class="co"># (reconstruimos también el nivel real del test desde log)</span></span>
+<span id="cb100-18"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-18" tabindex="-1"></a></span>
+<span id="cb100-19"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-19" tabindex="-1"></a><span class="co"># NOTA: test en log -&gt; para obtener nivel necesitamos el último nivel observado de train</span></span>
+<span id="cb100-20"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-20" tabindex="-1"></a></span>
+<span id="cb100-21"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-21" tabindex="-1"></a>last_level <span class="ot">&lt;-</span> <span class="fu">tail</span>(<span class="fu">exp</span>(train_log), <span class="dv">1</span>)</span>
+<span id="cb100-22"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-22" tabindex="-1"></a></span>
+<span id="cb100-23"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-23" tabindex="-1"></a><span class="co"># Reconstrucción simple por encadenamiento aproximado (acumulando retornos)</span></span>
+<span id="cb100-24"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-24" tabindex="-1"></a></span>
+<span id="cb100-25"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-25" tabindex="-1"></a><span class="co"># Alternativamente, comparar en el dominio del log con métricas sobre log.</span></span>
+<span id="cb100-26"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-26" tabindex="-1"></a></span>
+<span id="cb100-27"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-27" tabindex="-1"></a>pred_lvl <span class="ot">&lt;-</span> <span class="fu">exp</span>(fc_train<span class="sc">$</span>mean)</span>
+<span id="cb100-28"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-28" tabindex="-1"></a>obs_lvl  <span class="ot">&lt;-</span> <span class="fu">exp</span>(test_log)</span>
+<span id="cb100-29"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-29" tabindex="-1"></a></span>
+<span id="cb100-30"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-30" tabindex="-1"></a><span class="co"># Métricas en nivel (RMSE, MAPE)</span></span>
+<span id="cb100-31"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-31" tabindex="-1"></a></span>
+<span id="cb100-32"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-32" tabindex="-1"></a>rmse <span class="ot">&lt;-</span> <span class="cf">function</span>(o, p) <span class="fu">sqrt</span>(<span class="fu">mean</span>((o <span class="sc">-</span> p)<span class="sc">^</span><span class="dv">2</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb100-33"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-33" tabindex="-1"></a>mape <span class="ot">&lt;-</span> <span class="cf">function</span>(o, p) <span class="fu">mean</span>(<span class="fu">abs</span>((o <span class="sc">-</span> p)<span class="sc">/</span>o), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)<span class="sc">*</span><span class="dv">100</span></span>
+<span id="cb100-34"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-34" tabindex="-1"></a></span>
+<span id="cb100-35"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-35" tabindex="-1"></a>tibble<span class="sc">::</span><span class="fu">tibble</span>(</span>
+<span id="cb100-36"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-36" tabindex="-1"></a><span class="at">RMSE =</span> <span class="fu">rmse</span>(obs_lvl, pred_lvl),</span>
+<span id="cb100-37"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-37" tabindex="-1"></a><span class="at">MAPE =</span> <span class="fu">mape</span>(obs_lvl, pred_lvl)</span>
+<span id="cb100-38"><a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#cb100-38" tabindex="-1"></a>)</span></code></pre></div>
+<pre><code>## # A tibble: 1 × 2
+##    RMSE  MAPE
+##   &lt;dbl&gt; &lt;dbl&gt;
+## 1  2.49  1.63</code></pre>
+<p>Para complementar el análisis de validación, se calcularon los indicadores de precisión <strong>RMSE (Root Mean Squared Error)</strong> y <strong>MAPE (Mean Absolute Percentage Error)</strong> sobre los pronósticos generados por el modelo <strong>ARIMA(0,1,0) con drift</strong>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>RMSE</th>
+<th>MAPE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2.488</td>
+<td>1.629</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interpretación de los indicadores:</strong></p>
+<ul>
+<li><p><strong>RMSE = 2.49:</strong><br />
+Este valor representa el <strong>error cuadrático medio en las unidades originales de la serie</strong>.<br />
+En términos prácticos, el modelo comete un error promedio de aproximadamente <strong>2.49 puntos en el valor del índice S&amp;P 500</strong> al realizar las predicciones.<br />
+Dado que el índice se sitúa alrededor de valores superiores a 100, este error absoluto es <strong>bajo y estadísticamente aceptable</strong>, indicando una buena capacidad predictiva.</p></li>
+<li><p><strong>MAPE = 1.63%:</strong><br />
+Este indicador expresa el <strong>error porcentual medio absoluto</strong>, mostrando que las predicciones difieren en promedio solo un <strong>1.63% respecto al valor real</strong>.<br />
+En series financieras, un MAPE inferior al 5% se considera un desempeño <strong>altamente preciso</strong>, por lo cual el modelo presenta una <strong>excelente exactitud en sus pronósticos</strong>.</p></li>
+</ul>
+<p><strong>Conclusión de desempeño:</strong></p>
+<p>Los resultados de precisión confirman que el modelo <strong>ARIMA(0,1,0) con drift</strong> es <strong>estadísticamente sólido y eficiente</strong> para el pronóstico de corto plazo.<br />
+El bajo error de predicción respalda las conclusiones anteriores del diagnóstico de residuos y del análisis de tendencia, garantizando que:</p>
+<ul>
+<li>El modelo captura adecuadamente la evolución temporal del índice.<br />
+</li>
+<li>Los errores son pequeños, no sistemáticos y estables.<br />
+</li>
+<li>Las proyecciones obtenidas son confiables dentro de los intervalos de confianza estimados.</li>
+</ul>
+<p><strong>Síntesis:</strong></p>
+<p>El conjunto de métricas, gráficos y pruebas estadísticas permiten concluir que el modelo ARIMA ajustado logra un equilibrio óptimo entre <strong>simplicidad y precisión predictiva</strong>, siendo una herramienta apropiada para la proyección del comportamiento futuro del S&amp;P 500.</p>
+</div>
+<div id="análisis-y-conclusiones-del-avance" class="section level2 hasAnchor" number="5.7">
+<h2><span class="header-section-number">5.7</span> 29.Análisis y conclusiones del avance<a href="avance-5.-modelado-arima-ajuste-lineal-y-estacionariedad.html#an%C3%A1lisis-y-conclusiones-del-avance" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<ul>
+<li><p>La serie del S&amp;P 500 mensual <strong>no es estacionaria</strong> en nivel; tras aplicar <strong>log+diferencia</strong>, la prueba <strong>ADF</strong> confirma estacionariedad.</p></li>
+<li><p>Los gráficos <strong>ACF/PACF</strong> de diff(log(y)) no muestran picos fuertes, coherente con mercados eficientes → órdenes <strong>p y q bajos</strong>.</p></li>
+<li><p>El modelo seleccionado por auto.arima() <strong>(típicamente ARIMA(p,1,q)</strong>) presenta <strong>residuos sin autocorrelación</strong> (Ljung–Box) y media ≈ 0, cumpliendo el supuesto de <strong>ruido blanco</strong>.</p></li>
+<li><p>El <strong>pronóstico a 12 meses</strong> (retransformado a nivel) es coherente con la dinámica histórica y los intervalos de confianza crecen con el horizonte.</p></li>
+<li><p>En validación hold-out de 12 meses, las métricas (RMSE, MAPE) son <strong>razonables</strong> para una serie financiera con volatilidad moderada.</p></li>
+</ul>
+<p><strong>Conclusión</strong>: Se logra el <strong>ajuste de un modelo lineal y estacionario</strong> para el S&amp;P 500 mensual, cumpliendo los requerimientos de <strong>uso de variables temporales, estacionariedad y validación</strong>.
+Este modelo ARIMA sirve como base paramétrica para pronósticos de corto plazo y como línea base frente a enfoques más complejos (ETS/SARIMA/GARCH).</p>
+</div>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="avance-4-suavizamiento-y-holt-winters.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="avance-aplicación-del-modelo-prophet.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": {
+    "github": false,
+    "facebook": true,
+    "twitter": true,
+    "linkedin": false,
+    "weibo": false,
+    "instapaper": false,
+    "vk": false,
+    "whatsapp": false,
+    "all": ["facebook", "twitter", "linkedin", "weibo", "instapaper"]
+  },
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "subsection"
+  }
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>
